@@ -1,9 +1,6 @@
 # local-ai-agent-setup
-基于 Open WebUI 和 Ollama 的个人本地 AI 助理，支持 RAG 知识库、联网搜索和自定义工具调用
 # 本地 AI Agent 系统
-
-> 基于 Open WebUI 和 Ollama 的个人本地 AI 助理，支持 RAG 知识库、联网搜索和自定义工具调用。
-
+基于 Open WebUI 和 Ollama 的个人本地 AI 助理，支持 RAG 知识库、联网搜索和自定义工具调用
 ## 🎯 项目目标
 
 在本地笔记本（RTX 2070 Super）上搭建一套完整的 AI Agent 系统：
