@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # ============ Redis 共享缓存（用于 SearXNG） ============
+  redis:
+    image: valkey/valkey:8-alpine
+    container_name: searxng-redis
+    restart: unless-stopped              # 自动重启（除非手动停止）
+    command: valkey-server --save 30 1 --loglevel warning
+    networks:
+      - searxng-network
+    volumes:
+      - ./data/redis:/data               # 持久化 Redis 数据
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============ SearXNG 国际版（走 Clash 代理，端口 8082） ============
+  searxng-intl:
+    image: searxng/searxng:latest
+    container_name: searxng-intl
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - searxng-network
+    ports:
+      - "8082:8080"
+    volumes:
+      - ./searxng-intl:/etc/searxng:rw   # 挂载 SearXNG 配置文件（如需自定义）
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8082/
+      - UWSGI_WORKERS=4
+      - HTTP_PROXY=http://host.docker.internal:7897   # 走宿主机 Clash
+      - HTTPS_PROXY=http://host.docker.internal:7897
+      - NO_PROXY=localhost,127.0.0.1,host.docker.internal
+
+  # ============ Open WebUI（主界面，基于自定义 Dockerfile） ============
+  open-webui:
+    build: .                               # 使用当前目录下的 Dockerfile 构建镜像
+    container_name: open-webui
+    restart: unless-stopped
+    depends_on:
+      - searxng-intl                       # 确保 SearXNG 先启动
+    networks:
+      - searxng-network
+    ports:
+      - "3000:8080"
+    volumes:
+      - open-webui:/app/backend/data       # 持久化 Open WebUI 数据（用户、会话等）
+      - D:/AI/Knowledge:/app/knowledge     # 知识库挂载（RAG 文档）
+      - D:/AI/AI-Workspace:/app/workspace  # 工作区挂载（文件操作）
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434   # 宿主机 Ollama
+      - SEARXNG_BASE_URL=http://searxng-intl:8080           # 容器内访问 SearXNG
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # 使容器能访问宿主机端口（Windows/Mac 需要）
+
+networks:
+  searxng-network:
+    driver: bridge
+
+volumes:
+  open-webui:   # 命名卷，由 Docker 管理
