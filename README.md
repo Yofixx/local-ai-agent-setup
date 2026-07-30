@@ -24,31 +24,7 @@
 | 容器管理 | Docker Compose |
 
 ## 📂 目录结构
-local-ai-agent-setup/
-├── README.md
-├── LICENSE
-├── .gitignore
-├── docker-compose.yml
-├── Dockerfile
-├── AI-Workspace/          
-│   ├── data/
-│   ├── docs/
-│   ├── output/
-│   └── scripts/
-│       ├── export_tools.py
-│       └── ...
-├── Knowledge/             
-│   ├── 简历模板/
-│   ├── 模型/
-│   ├── 案例/
-│   └── 草稿/
-├── Backup/                 
-│   ├── configs/
-│   │   ├── docker-compose.yml.bak
-│   │   └── Dockerfile.bak
-│   └── tools-export-1785394682871.json
-└── Model/                  
-    └── （后续放微调模型文件）
+<img width="363" height="493" alt="image" src="https://github.com/user-attachments/assets/adac813b-c618-42d2-9bd2-2d4f5e862d59" />
 
 
 ## 🚀 快速开始
